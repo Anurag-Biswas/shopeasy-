@@ -1,8 +1,10 @@
 from django.urls import path
-from . views import product_list
+
+from . import views
 
 
-urlpatters = [
+urlpatterns = [
     # localhost:8000/products/a/b/c/d
-    path("list", product_list, name="product_list"),
+    path("", views.product_list, name="product_list"),
+    path("<int:pk>/", views.product_details, name ="product_details"),
 ]
