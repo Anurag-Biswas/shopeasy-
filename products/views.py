@@ -1,7 +1,7 @@
-from django.shortcuts import render
-from django.http.response import Http404
-from django.urls import reverse
-from .models import Product
+from django.shortcuts import render, redirect
+from django.http.response import JsonResponse
+from django.http.request import HttpRequest
+from django.views.decorators.http import require_http_methods
 
 temp_data = [
     {"id": 1, "name": "Pen", "price": 23.45, "stock": 34},
@@ -15,16 +15,26 @@ temp_data = [
     {"id": 9, "name": "Ruler", "price": 2.45, "stock": 60},
 ]
 
-def product_list(request):
-    # data = Product.objects.all()
+@require_http_methods(["GET", "POST"])
+def product_list(request: HttpRequest):
+    if request.POST:
+        # TODO : add a temp data to the temp_data list
+        # but this data should be coming from POST JSON body.
+         return
+    
+    data = temp_data[:]
+    max_price = request.GET.get("max_price")
+   
 
-    url = reverse("product_details", kwargs={"pk":7})
-    print(url)
-
+    if max_price:
+         for  pr in temp_data:
+              if int(pr["price"]) > float(max_price):
+                   data.remove(pr)
+    
     return render(
         request,
         "products/product_list.html",
-        {"products": temp_data},
+        {"products": data},
     )
 
 def product_details(request, pk):
@@ -35,11 +45,33 @@ def product_details(request, pk):
             data = i
             break
 
-    if not data:
-        return Http404(f"Product with {pk} does not exist.")
-
+    
     return render(
         request,
         "products/product_details.html",
         {"data": data}
     )
+
+def product_json(request, pk:int):
+    data = {}
+
+    for i in temp_data:
+        if i["id"] == pk:
+            data = i
+            break
+
+    if not data:
+            return JsonResponse(
+                {
+                    "error": f"Product with ID: '{pk}' does not exist.",
+                    "status_code": 404,
+                }
+            )
+    
+
+    return JsonResponse({
+        "id": data["id"],
+        "name": data["name"],
+        "price": data["price"],
+        "stock": data["stock"],
+    })
