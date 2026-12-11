@@ -44,7 +44,7 @@ class OrderItem(models.Model):
     def line_total(self):
         return self.product.price * self.quantity
 
-     # def __str__(self):
-        #     return self.name
+    #  def __str__(self):
+    #         return self.name
 
     

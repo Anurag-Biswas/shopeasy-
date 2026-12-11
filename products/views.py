@@ -75,3 +75,18 @@ def product_json(request, pk:int):
         "price": data["price"],
         "stock": data["stock"],
     })
+
+def search_product(request):
+     search_name = request.GET.get("q")
+     data = {}
+     for t in temp_data:
+          if t["name"] == search_name:
+               data = t
+               break
+
+
+    return render(
+         request,
+         "products/product_details.html",
+         {"data": data}
+    )
