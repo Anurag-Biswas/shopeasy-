@@ -1,7 +1,7 @@
-from django.shortcuts import render, redirect
+from django.views.decorators.http import require_GET, require_http_methods
+from django.http import HttpRequest, Http404, HttpResponseBadRequest
 from django.http.response import JsonResponse
-from django.http.request import HttpRequest
-from django.views.decorators.http import require_http_methods
+from django.shortcuts import render
 
 temp_data = [
     {"id": 1, "name": "Pen", "price": 23.45, "stock": 34},
@@ -75,3 +75,26 @@ def product_json(request, pk:int):
         "price": data["price"],
         "stock": data["stock"],
     })
+
+@require_GET
+def product_search(request: HttpRequest):
+    query = request.GET.get("q")
+
+    if not query:
+        raise HttpResponseBadRequest("Please provide a query")
+
+    q = query.strip()
+
+    try:
+        data = next(
+            (x for x in temp_data
+             if x["name"].casefold() == q.casefold())
+        )
+    except Exception:
+        raise Http404(f"{q} does not exist")
+
+    return render(
+        request,
+        "products/product_details.html",
+        {"data": data},
+    )
